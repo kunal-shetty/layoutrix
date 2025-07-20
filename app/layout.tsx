@@ -1,10 +1,12 @@
-import type { Metadata } from 'next'
-import './globals.css'
+import type React from "react"
+import type { Metadata } from "next"
+import "./globals.css"
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.dev',
+  title: "CodeCraft Studio - Transform Designs Into Code",
+  description:
+    "Upload your Figma files and images to generate beautiful, responsive websites with our smart code generator.",
+  generator: "CodeCraft Studio",
 }
 
 export default function RootLayout({

@@ -1,146 +1,22 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect, useRef } from "react"
-import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion"
-import {
-  Upload,
-  Code,
-  Download,
-  Palette,
-  Layers,
-  Sparkles,
-  Zap,
-  Wand2,
-  FileCode,
-  Smartphone,
-  Monitor,
-  Tablet,
-} from "lucide-react"
+import { motion } from "framer-motion"
+import { Upload, Code, Zap, Layers, Smartphone, Monitor, Palette, Globe } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Slider } from "@/components/ui/slider"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
+import Link from "next/link"
+import { ThemeToggle } from "@/components/theme-toggle"
 
-export default function AIWebsiteBuilder() {
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null)
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [generatedCode, setGeneratedCode] = useState("")
-  const [activeDevice, setActiveDevice] = useState("desktop")
-  const [customizations, setCustomizations] = useState({
-    primaryColor: "#6366f1",
-    secondaryColor: "#8b5cf6",
-    borderRadius: 8,
-    spacing: 16,
-    fontSize: 16,
-    animations: true,
-    darkMode: false,
-  })
-
-  const cursorX = useMotionValue(-100)
-  const cursorY = useMotionValue(-100)
-  const springConfig = { damping: 25, stiffness: 700 }
-  const cursorXSpring = useSpring(cursorX, springConfig)
-  const cursorYSpring = useSpring(cursorY, springConfig)
-
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    const moveCursor = (e: MouseEvent) => {
-      cursorX.set(e.clientX - 16)
-      cursorY.set(e.clientY - 16)
-    }
-    window.addEventListener("mousemove", moveCursor)
-    return () => window.removeEventListener("mousemove", moveCursor)
-  }, [cursorX, cursorY])
-
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      setUploadedFile(file)
-    }
-  }
-
-  const generateCode = async () => {
-    if (!uploadedFile) return
-
-    setIsGenerating(true)
-
-    // Simulate AI code generation
-    await new Promise((resolve) => setTimeout(resolve, 3000))
-
-    const mockCode = `import React from 'react'
-import { motion } from 'framer-motion'
-
-export default function GeneratedComponent() {
+export default function HomePage() {
   return (
-    <motion.div 
-      className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-500 to-red-500"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1 }}
-    >
-      <div className="container mx-auto px-4 py-16">
-        <motion.h1 
-          className="text-6xl font-bold text-white text-center mb-8"
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-        >
-          Welcome to Your Generated Site
-        </motion.h1>
-        <motion.p 
-          className="text-xl text-white/90 text-center max-w-2xl mx-auto"
-          initial={{ y: 50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.8 }}
-        >
-          This beautiful website was generated from your design with AI magic!
-        </motion.p>
-      </div>
-    </motion.div>
-  )
-}`
-
-    setGeneratedCode(mockCode)
-    setIsGenerating(false)
-  }
-
-  const exportCode = () => {
-    const blob = new Blob([generatedCode], { type: "text/plain" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = "generated-website.zip"
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-      {/* Custom Cursor */}
-      <motion.div
-        className="fixed top-0 left-0 w-8 h-8 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full pointer-events-none z-50 mix-blend-difference"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
-        }}
-      />
-
+    <div className="min-h-screen bg-gradient-to-br from-teal-900 via-blue-900 to-emerald-900 dark:from-slate-900 dark:via-red-900 dark:to-blue-900 relative overflow-hidden">
       {/* Animated Background */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-[url('/placeholder.svg?height=100&width=100')] opacity-5"></div>
-        {[...Array(50)].map((_, i) => (
+        {[...Array(40)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-white/20 rounded-full"
+            className="absolute w-1 h-1 bg-cyan-300/40 dark:bg-red-400/40 rounded-full shadow-lg shadow-cyan-300/20 dark:shadow-red-400/20"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -148,9 +24,10 @@ export default function GeneratedComponent() {
             animate={{
               y: [0, -100, 0],
               opacity: [0, 1, 0],
+              scale: [0.5, 1.5, 0.5],
             }}
             transition={{
-              duration: Math.random() * 3 + 2,
+              duration: Math.random() * 4 + 3,
               repeat: Number.POSITIVE_INFINITY,
               delay: Math.random() * 2,
             }}
@@ -161,380 +38,232 @@ export default function GeneratedComponent() {
       <div className="relative z-10">
         {/* Header */}
         <motion.header
-          className="p-6 border-b border-white/10 backdrop-blur-sm"
+          className="p-6 border-b border-cyan-300/20 dark:border-red-400/20 backdrop-blur-sm"
           initial={{ y: -100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8 }}
         >
-          <div className="container mx-auto flex items-center justify-between">
-            <motion.div className="flex items-center space-x-2" whileHover={{ scale: 1.05 }}>
-              <Wand2 className="w-8 h-8 text-purple-400" />
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                AI Website Builder
-              </h1>
-            </motion.div>
-            <div className="flex items-center space-x-4">
-              <Badge variant="secondary" className="bg-purple-500/20 text-purple-300 border-purple-500/30">
-                <Sparkles className="w-3 h-3 mr-1" />
-                AI Powered
-              </Badge>
-            </div>
+          <div className="container mx-auto flex items-center justify-end">
+            <ThemeToggle />
           </div>
         </motion.header>
 
-        <div className="container mx-auto p-6">
-          <div className="grid lg:grid-cols-3 gap-6">
-            {/* Upload Section */}
-            <motion.div
-              initial={{ x: -100, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <Card className="bg-white/5 border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all duration-300">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <Upload className="w-5 h-5 mr-2 text-purple-400" />
-                    Upload Design
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <motion.div
-                    className="border-2 border-dashed border-purple-400/50 rounded-lg p-8 text-center hover:border-purple-400 transition-colors cursor-pointer"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => fileInputRef.current?.click()}
+        {/* Hero Section */}
+        <div className="container mx-auto px-6 py-16">
+          <motion.div
+            className="text-center mb-16"
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            <h1 className="text-7xl font-bold text-white mb-6 drop-shadow-2xl">
+              Transform Your Designs Into
+              <span className="block bg-gradient-to-r from-cyan-400 via-blue-400 to-teal-400 dark:from-red-400 dark:via-blue-400 dark:to-purple-400 bg-clip-text text-transparent filter drop-shadow-lg">
+                Living Websites
+              </span>
+            </h1>
+            <p className="text-xl text-cyan-100/90 dark:text-red-100/90 max-w-4xl mx-auto mb-8 leading-relaxed">
+              Upload your Figma files, wireframes, or design mockups and watch them transform into fully functional,
+              responsive websites with clean, production-ready code. Our advanced processing engine analyzes your
+              designs and generates modern React components with Tailwind CSS styling.
+            </p>
+            <div className="flex justify-center space-x-6">
+              <Link href="/upload">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white px-10 py-4 text-lg shadow-lg shadow-cyan-500/25 dark:shadow-red-500/25 border border-cyan-400/50 dark:border-red-400/50">
+                    <Upload className="w-6 h-6 mr-3" />
+                    Start Building
+                  </Button>
+                </motion.div>
+              </Link>
+              <Link href="/customize">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button
+                    variant="outline"
+                    className="border-2 border-cyan-400/60 dark:border-red-400/60 text-cyan-400 dark:text-red-400 hover:bg-cyan-400/10 dark:hover:bg-red-400/10 hover:text-cyan-300 dark:hover:text-red-300 px-10 py-4 text-lg bg-transparent backdrop-blur-sm shadow-lg shadow-cyan-400/10 dark:shadow-red-400/10"
                   >
-                    <Upload className="w-12 h-12 text-purple-400 mx-auto mb-4" />
-                    <p className="text-white/80 mb-2">
-                      {uploadedFile ? uploadedFile.name : "Drop your Figma file or image here"}
-                    </p>
-                    <p className="text-sm text-white/60">Supports .fig, .png, .jpg, .svg</p>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".fig,.png,.jpg,.jpeg,.svg"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                  </motion.div>
-
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button
-                      onClick={generateCode}
-                      disabled={!uploadedFile || isGenerating}
-                      className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0"
-                    >
-                      {isGenerating ? (
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-                        >
-                          <Zap className="w-4 h-4 mr-2" />
-                        </motion.div>
-                      ) : (
-                        <Code className="w-4 h-4 mr-2" />
-                      )}
-                      {isGenerating ? "Generating Magic..." : "Generate Code"}
-                    </Button>
-                  </motion.div>
-                </CardContent>
-              </Card>
-
-              {/* Customization Panel */}
-              <motion.div
-                initial={{ x: -100, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="mt-6"
-              >
-                <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
-                  <CardHeader>
-                    <CardTitle className="text-white flex items-center">
-                      <Palette className="w-5 h-5 mr-2 text-purple-400" />
-                      Customization
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="space-y-2">
-                      <Label className="text-white/80">Primary Color</Label>
-                      <Input
-                        type="color"
-                        value={customizations.primaryColor}
-                        onChange={(e) => setCustomizations((prev) => ({ ...prev, primaryColor: e.target.value }))}
-                        className="h-10 bg-white/10 border-white/20"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-white/80">Border Radius: {customizations.borderRadius}px</Label>
-                      <Slider
-                        value={[customizations.borderRadius]}
-                        onValueChange={(value) => setCustomizations((prev) => ({ ...prev, borderRadius: value[0] }))}
-                        max={50}
-                        step={1}
-                        className="w-full"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-white/80">Spacing: {customizations.spacing}px</Label>
-                      <Slider
-                        value={[customizations.spacing]}
-                        onValueChange={(value) => setCustomizations((prev) => ({ ...prev, spacing: value[0] }))}
-                        max={50}
-                        step={1}
-                        className="w-full"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <Label className="text-white/80">Animations</Label>
-                      <Switch
-                        checked={customizations.animations}
-                        onCheckedChange={(checked) => setCustomizations((prev) => ({ ...prev, animations: checked }))}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <Label className="text-white/80">Dark Mode</Label>
-                      <Switch
-                        checked={customizations.darkMode}
-                        onCheckedChange={(checked) => setCustomizations((prev) => ({ ...prev, darkMode: checked }))}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </motion.div>
-
-            {/* Code Editor & Preview */}
-            <div className="lg:col-span-2">
-              <motion.div
-                initial={{ y: 100, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-              >
-                <Card className="bg-white/5 border-white/10 backdrop-blur-sm h-full">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-white flex items-center">
-                        <FileCode className="w-5 h-5 mr-2 text-purple-400" />
-                        Generated Code & Preview
-                      </CardTitle>
-                      <div className="flex items-center space-x-2">
-                        <div className="flex items-center space-x-1 bg-white/10 rounded-lg p-1">
-                          <Button
-                            size="sm"
-                            variant={activeDevice === "mobile" ? "default" : "ghost"}
-                            onClick={() => setActiveDevice("mobile")}
-                            className="p-2"
-                          >
-                            <Smartphone className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant={activeDevice === "tablet" ? "default" : "ghost"}
-                            onClick={() => setActiveDevice("tablet")}
-                            className="p-2"
-                          >
-                            <Tablet className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant={activeDevice === "desktop" ? "default" : "ghost"}
-                            onClick={() => setActiveDevice("desktop")}
-                            className="p-2"
-                          >
-                            <Monitor className="w-4 h-4" />
-                          </Button>
-                        </div>
-                        <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                          <Button
-                            onClick={exportCode}
-                            disabled={!generatedCode}
-                            size="sm"
-                            className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
-                          >
-                            <Download className="w-4 h-4 mr-2" />
-                            Export ZIP
-                          </Button>
-                        </motion.div>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    <Tabs defaultValue="preview" className="h-full">
-                      <TabsList className="grid w-full grid-cols-2 bg-white/10">
-                        <TabsTrigger value="preview" className="text-white">
-                          Preview
-                        </TabsTrigger>
-                        <TabsTrigger value="code" className="text-white">
-                          Code
-                        </TabsTrigger>
-                      </TabsList>
-
-                      <TabsContent value="preview" className="p-6 h-[600px]">
-                        <div
-                          className={`
-                          h-full rounded-lg border border-white/20 bg-white/5 overflow-hidden
-                          ${activeDevice === "mobile" ? "max-w-sm mx-auto" : ""}
-                          ${activeDevice === "tablet" ? "max-w-2xl mx-auto" : ""}
-                        `}
-                        >
-                          <AnimatePresence mode="wait">
-                            {generatedCode ? (
-                              <motion.div
-                                key="preview"
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.9 }}
-                                className="h-full flex items-center justify-center bg-gradient-to-br from-purple-400 via-pink-500 to-red-500"
-                              >
-                                <div className="text-center text-white p-8">
-                                  <motion.h2
-                                    className="text-4xl font-bold mb-4"
-                                    animate={{
-                                      backgroundPosition: ["0%", "100%"],
-                                    }}
-                                    transition={{
-                                      duration: 3,
-                                      repeat: Number.POSITIVE_INFINITY,
-                                      repeatType: "reverse",
-                                    }}
-                                    style={{
-                                      background: "linear-gradient(45deg, #fff, #f0f0f0, #fff)",
-                                      backgroundSize: "200% 200%",
-                                      WebkitBackgroundClip: "text",
-                                      WebkitTextFillColor: "transparent",
-                                    }}
-                                  >
-                                    Your Generated Site
-                                  </motion.h2>
-                                  <motion.p
-                                    className="text-lg opacity-90"
-                                    initial={{ y: 20, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 0.9 }}
-                                    transition={{ delay: 0.5 }}
-                                  >
-                                    Beautiful, responsive, and ready to deploy!
-                                  </motion.p>
-                                  <motion.div
-                                    className="mt-8 flex justify-center space-x-4"
-                                    initial={{ y: 20, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    transition={{ delay: 0.7 }}
-                                  >
-                                    {[...Array(3)].map((_, i) => (
-                                      <motion.div
-                                        key={i}
-                                        className="w-16 h-16 bg-white/20 rounded-lg backdrop-blur-sm"
-                                        animate={{
-                                          y: [0, -10, 0],
-                                        }}
-                                        transition={{
-                                          duration: 2,
-                                          repeat: Number.POSITIVE_INFINITY,
-                                          delay: i * 0.2,
-                                        }}
-                                      />
-                                    ))}
-                                  </motion.div>
-                                </div>
-                              </motion.div>
-                            ) : (
-                              <motion.div
-                                key="empty"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="h-full flex items-center justify-center text-white/60"
-                              >
-                                <div className="text-center">
-                                  <Layers className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                                  <p>Upload a design to see the magic happen!</p>
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </TabsContent>
-
-                      <TabsContent value="code" className="p-6 h-[600px]">
-                        <div className="h-full bg-slate-900 rounded-lg border border-white/20 overflow-hidden">
-                          {generatedCode ? (
-                            <motion.pre
-                              className="p-4 text-sm text-green-400 font-mono h-full overflow-auto"
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              transition={{ duration: 0.5 }}
-                            >
-                              <code>{generatedCode}</code>
-                            </motion.pre>
-                          ) : (
-                            <div className="h-full flex items-center justify-center text-white/60">
-                              <div className="text-center">
-                                <Code className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                                <p>Generated code will appear here</p>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </TabsContent>
-                    </Tabs>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                    <Palette className="w-6 h-6 mr-3" />
+                    Explore Features
+                  </Button>
+                </motion.div>
+              </Link>
             </div>
+          </motion.div>
+
+          {/* Features Grid */}
+          <div className="grid md:grid-cols-3 gap-8 mb-16">
+            {[
+              {
+                icon: Zap,
+                title: "Lightning Fast Generation",
+                description:
+                  "Advanced algorithms analyze your designs and generate clean, semantic HTML, CSS, and React components in under a minute. No more manual coding of layouts and styling.",
+                color: "from-yellow-400 to-orange-400 dark:from-yellow-500 dark:to-red-500",
+                glowColor: "shadow-yellow-400/25 dark:shadow-red-500/25",
+              },
+              {
+                icon: Layers,
+                title: "Smart Component Library",
+                description:
+                  "Automatically identifies reusable components and creates a structured component library with proper props, state management, and TypeScript definitions.",
+                color: "from-blue-400 to-purple-400 dark:from-blue-500 dark:to-purple-500",
+                glowColor: "shadow-blue-400/25 dark:shadow-blue-500/25",
+              },
+              {
+                icon: Smartphone,
+                title: "Responsive by Default",
+                description:
+                  "Every generated website is fully responsive with mobile-first design principles. Includes breakpoint optimization and touch-friendly interactions.",
+                color: "from-teal-400 to-cyan-400 dark:from-teal-500 dark:to-cyan-500",
+                glowColor: "shadow-teal-400/25 dark:shadow-cyan-500/25",
+              },
+            ].map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ y: 50, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
+                whileHover={{ y: -8, scale: 1.02 }}
+              >
+                <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm hover:bg-white/10 dark:hover:bg-black/30 transition-all duration-300 h-full shadow-xl hover:shadow-2xl">
+                  <CardContent className="p-8 text-center">
+                    <div
+                      className={`w-20 h-20 rounded-full bg-gradient-to-r ${feature.color} flex items-center justify-center mx-auto mb-6 shadow-lg ${feature.glowColor}`}
+                    >
+                      <feature.icon className="w-10 h-10 text-white" />
+                    </div>
+                    <h3 className="text-2xl font-semibold text-white mb-4">{feature.title}</h3>
+                    <p className="text-cyan-100/80 dark:text-red-100/80 leading-relaxed">{feature.description}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
           </div>
 
-          {/* Features Section */}
+          {/* Technology Stack */}
           <motion.div
-            initial={{ y: 100, opacity: 0 }}
+            className="mb-16"
+            initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="mt-12"
+            transition={{ duration: 0.8, delay: 0.8 }}
           >
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-white mb-4">Powerful Features</h2>
-              <p className="text-white/70 max-w-2xl mx-auto">
-                Transform your designs into production-ready code with AI-powered precision
-              </p>
-            </div>
+            <Card className="bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-teal-500/10 dark:from-red-500/10 dark:via-blue-500/10 dark:to-purple-500/10 border-cyan-400/40 dark:border-red-400/40 backdrop-blur-sm shadow-2xl">
+              <CardHeader>
+                <CardTitle className="text-3xl text-white mb-4 text-center">
+                  <Globe className="w-8 h-8 inline mr-3 text-cyan-400 dark:text-red-400" />
+                  Modern Technology Stack
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-cyan-100/90 dark:text-red-100/90 text-lg mb-8 max-w-3xl mx-auto leading-relaxed">
+                  We generate code using the latest web technologies and best practices. Your websites will be built
+                  with React 18, Next.js 14, TypeScript, Tailwind CSS, and Framer Motion for animations. All code
+                  follows industry standards and is optimized for performance and SEO.
+                </p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                  {[
+                    { name: "React 18", desc: "Modern UI Library" },
+                    { name: "Next.js 14", desc: "Full-Stack Framework" },
+                    { name: "TypeScript", desc: "Type Safety" },
+                    { name: "Tailwind CSS", desc: "Utility-First Styling" },
+                  ].map((tech, index) => (
+                    <motion.div
+                      key={tech.name}
+                      className="bg-white/5 dark:bg-black/20 rounded-lg p-4 border border-cyan-300/20 dark:border-red-400/20 shadow-lg"
+                      whileHover={{ scale: 1.05 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 1 + index * 0.1 }}
+                    >
+                      <h4 className="text-white font-semibold mb-1">{tech.name}</h4>
+                      <p className="text-cyan-300/70 dark:text-red-300/70 text-sm">{tech.desc}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-            <div className="grid md:grid-cols-3 gap-6">
+          {/* How It Works */}
+          <motion.div
+            className="mb-16"
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 1 }}
+          >
+            <h2 className="text-4xl font-bold text-white text-center mb-12">How It Works</h2>
+            <div className="grid md:grid-cols-3 gap-8">
               {[
                 {
-                  icon: Zap,
-                  title: "Lightning Fast",
-                  description: "Generate complete websites in seconds with our advanced AI engine",
+                  step: "01",
+                  title: "Upload Your Design",
+                  description:
+                    "Upload Figma files, images, wireframes, or sketches. We support multiple formats including PNG, JPG, SVG, and Figma links.",
+                  icon: Upload,
                 },
                 {
-                  icon: Layers,
-                  title: "Component Library",
-                  description: "Automatically creates reusable components with proper structure",
+                  step: "02",
+                  title: "Processing & Analysis",
+                  description:
+                    "Our engine analyzes your design, identifies components, extracts colors, typography, and layout patterns to understand your vision.",
+                  icon: Monitor,
                 },
                 {
-                  icon: Smartphone,
-                  title: "Fully Responsive",
-                  description: "Every generated site works perfectly on all devices and screen sizes",
+                  step: "03",
+                  title: "Generate & Export",
+                  description:
+                    "Receive clean, production-ready code with proper component structure, responsive design, and modern best practices.",
+                  icon: Code,
                 },
-              ].map((feature, index) => (
+              ].map((step, index) => (
                 <motion.div
-                  key={index}
-                  initial={{ y: 50, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.5, delay: 0.8 + index * 0.1 }}
-                  whileHover={{ y: -5, scale: 1.02 }}
+                  key={step.step}
+                  className="text-center"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.2 + index * 0.2 }}
                 >
-                  <Card className="bg-white/5 border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all duration-300 h-full">
-                    <CardContent className="p-6 text-center">
-                      <feature.icon className="w-12 h-12 text-purple-400 mx-auto mb-4" />
-                      <h3 className="text-xl font-semibold text-white mb-2">{feature.title}</h3>
-                      <p className="text-white/70">{feature.description}</p>
-                    </CardContent>
-                  </Card>
+                  <div className="relative mb-6">
+                    <div className="w-24 h-24 bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-cyan-500/30 dark:shadow-red-500/30">
+                      <step.icon className="w-12 h-12 text-white" />
+                    </div>
+                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-yellow-400 to-orange-400 dark:from-yellow-500 dark:to-red-500 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg">
+                      {step.step}
+                    </div>
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-4">{step.title}</h3>
+                  <p className="text-cyan-100/80 dark:text-red-100/80 leading-relaxed">{step.description}</p>
                 </motion.div>
               ))}
             </div>
+          </motion.div>
+
+          {/* CTA Section */}
+          <motion.div
+            className="text-center"
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 1.4 }}
+          >
+            <Card className="bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-teal-500/15 dark:from-red-500/15 dark:via-blue-500/15 dark:to-purple-500/15 border-cyan-400/50 dark:border-red-400/50 backdrop-blur-sm max-w-4xl mx-auto shadow-2xl">
+              <CardHeader>
+                <CardTitle className="text-4xl text-white mb-6">Ready to Transform Your Designs?</CardTitle>
+                <p className="text-cyan-100/90 dark:text-red-100/90 text-xl leading-relaxed">
+                  Join thousands of designers and developers who have streamlined their workflow. Turn hours of coding
+                  into minutes of generation.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <Link href="/upload">
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white px-16 py-6 text-xl shadow-lg shadow-cyan-500/30 dark:shadow-red-500/30 border border-cyan-400/50 dark:border-red-400/50">
+                      <Code className="w-7 h-7 mr-3" />
+                      Generate Your First Website
+                    </Button>
+                  </motion.div>
+                </Link>
+              </CardContent>
+            </Card>
           </motion.div>
         </div>
       </div>
