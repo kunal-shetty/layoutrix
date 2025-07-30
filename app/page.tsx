@@ -244,7 +244,7 @@ export default function HomePage() {
                 <span className="text-white font-semibold">Layoutrix</span>
               </div>
               <div className="text-cyan-300/70 dark:text-red-300/70 text-sm text-center md:text-right">
-                <p>© 2024 Layoutrix. Transforming designs into code with AI.</p>
+                <p>© 2025 Layoutrix. Transforming designs into code with AI.</p>
               </div>
             </div>
           </div>
