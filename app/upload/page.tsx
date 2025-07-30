@@ -12,6 +12,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import SnakeGame from "@/components/snake-game"
 import { ThemeToggle } from "@/components/theme-toggle"
+import TicTacToeGame from "@/components/tic-tac-toe-game"
 
 export default function UploadPage() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
@@ -121,14 +122,14 @@ export default function UploadPage() {
                 Back to Home
               </Button>
             </Link>
-            <h1 className="text-2xl font-bold text-white">Upload Your Design</h1>
+            <h1 className="text-xl md:text-2xl font-bold text-white">Upload Your Design</h1>
             <ThemeToggle />
           </div>
         </header>
 
         <div className="container mx-auto p-6">
           {!isGenerating ? (
-            <div className="max-w-3xl mx-auto">
+            <div className="max-w-3xl mx-auto px-4">
               <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8 }}>
                 <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-2xl">
                   <CardHeader>
@@ -142,7 +143,7 @@ export default function UploadPage() {
                   </CardHeader>
                   <CardContent className="space-y-8">
                     <motion.div
-                      className="border-2 border-dashed border-cyan-400/60 dark:border-red-400/60 rounded-xl p-16 text-center hover:border-cyan-400 dark:hover:border-red-400 transition-colors cursor-pointer bg-gradient-to-br from-cyan-500/5 to-blue-500/5 dark:from-red-500/5 dark:to-blue-500/5 shadow-inner"
+                      className="border-2 border-dashed border-cyan-400/60 dark:border-red-400/60 rounded-xl p-8 md:p-16 text-center hover:border-cyan-400 dark:hover:border-red-400 transition-colors cursor-pointer bg-gradient-to-br from-cyan-500/5 to-blue-500/5 dark:from-red-500/5 dark:to-blue-500/5 shadow-inner"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => fileInputRef.current?.click()}
@@ -213,9 +214,9 @@ export default function UploadPage() {
                       <Button
                         onClick={generateCode}
                         disabled={!uploadedFile}
-                        className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white py-4 text-xl shadow-lg shadow-cyan-500/30 dark:shadow-red-500/30 border border-cyan-400/50 dark:border-red-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white py-3 md:py-4 text-lg md:text-xl shadow-lg shadow-cyan-500/30 dark:shadow-red-500/30 border border-cyan-400/50 dark:border-red-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <Code className="w-6 h-6 mr-3" />
+                        <Code className="w-5 md:w-6 h-5 md:h-6 mr-2 md:mr-3" />
                         Generate Website Code
                       </Button>
                     </motion.div>
@@ -224,14 +225,14 @@ export default function UploadPage() {
               </motion.div>
             </div>
           ) : (
-            <div className="max-w-5xl mx-auto">
+            <div className="max-w-5xl mx-auto px-4">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center mb-8"
               >
-                <h2 className="text-4xl font-bold text-white mb-4">Generating Your Website...</h2>
-                <p className="text-cyan-300/90 dark:text-red-300/90 text-xl mb-6">
+                <h2 className="text-2xl md:text-4xl font-bold text-white mb-4">Generating Your Website...</h2>
+                <p className="text-lg md:text-xl text-cyan-300/90 dark:text-red-300/90 mb-6 px-4">
                   Our advanced engine is analyzing your design and creating production-ready code
                 </p>
 
@@ -263,7 +264,16 @@ export default function UploadPage() {
                 </Card>
               </motion.div>
 
-              {showGame && <SnakeGame />}
+              {showGame && (
+                <div className="block md:hidden">
+                  <TicTacToeGame />
+                </div>
+              )}
+              {showGame && (
+                <div className="hidden md:block">
+                  <SnakeGame />
+                </div>
+              )}
             </div>
           )}
         </div>

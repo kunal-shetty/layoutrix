@@ -49,29 +49,29 @@ export default function HomePage() {
         </motion.header>
 
         {/* Hero Section */}
-        <div className="container mx-auto px-6 py-16">
+        <div className="container mx-auto px-4 md:px-6 py-12 md:py-16">
           <motion.div
             className="text-center mb-16"
             initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <h1 className="text-7xl font-bold text-white mb-6 drop-shadow-2xl">
+            <h1 className="text-4xl md:text-7xl font-bold text-white mb-6 drop-shadow-2xl">
               Transform Your Designs Into
               <span className="block bg-gradient-to-r from-cyan-400 via-blue-400 to-teal-400 dark:from-red-400 dark:via-blue-400 dark:to-purple-400 bg-clip-text text-transparent filter drop-shadow-lg">
                 Living Websites
               </span>
             </h1>
-            <p className="text-xl text-cyan-100/90 dark:text-red-100/90 max-w-4xl mx-auto mb-8 leading-relaxed">
+            <p className="text-lg md:text-xl text-cyan-100/90 dark:text-red-100/90 max-w-4xl mx-auto mb-8 leading-relaxed px-4">
               Upload your Figma files, wireframes, or design mockups and watch them transform into fully functional,
               responsive websites with clean, production-ready code. Our advanced processing engine analyzes your
               designs and generates modern React components with Tailwind CSS styling.
             </p>
-            <div className="flex justify-center space-x-6">
+            <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6 px-4">
               <Link href="/upload">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white px-10 py-4 text-lg shadow-lg shadow-cyan-500/25 dark:shadow-red-500/25 border border-cyan-400/50 dark:border-red-400/50">
-                    <Upload className="w-6 h-6 mr-3" />
+                  <Button className="w-full sm:w-auto bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white px-8 md:px-10 py-3 md:py-4 text-base md:text-lg shadow-lg shadow-cyan-500/25 dark:shadow-red-500/25 border border-cyan-400/50 dark:border-red-400/50">
+                    <Upload className="w-5 md:w-6 h-5 md:h-6 mr-2 md:mr-3" />
                     Start Building
                   </Button>
                 </motion.div>
@@ -80,9 +80,9 @@ export default function HomePage() {
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Button
                     variant="outline"
-                    className="border-2 border-cyan-400/60 dark:border-red-400/60 text-cyan-400 dark:text-red-400 hover:bg-cyan-400/10 dark:hover:bg-red-400/10 hover:text-cyan-300 dark:hover:text-red-300 px-10 py-4 text-lg bg-transparent backdrop-blur-sm shadow-lg shadow-cyan-400/10 dark:shadow-red-400/10"
+                    className="w-full sm:w-auto border-2 border-cyan-400/60 dark:border-red-400/60 text-cyan-400 dark:text-red-400 hover:bg-cyan-400/10 dark:hover:bg-red-400/10 hover:text-cyan-300 dark:hover:text-red-300 px-8 md:px-10 py-3 md:py-4 text-base md:text-lg bg-transparent backdrop-blur-sm shadow-lg shadow-cyan-400/10 dark:shadow-red-400/10"
                   >
-                    <Palette className="w-6 h-6 mr-3" />
+                    <Palette className="w-5 md:w-6 h-5 md:h-6 mr-2 md:mr-3" />
                     Explore Features
                   </Button>
                 </motion.div>
@@ -91,7 +91,7 @@ export default function HomePage() {
           </motion.div>
 
           {/* Features Grid */}
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16 px-4">
             {[
               {
                 icon: Zap,
@@ -160,7 +160,7 @@ export default function HomePage() {
                   with React 18, Next.js 14, TypeScript, Tailwind CSS, and Framer Motion for animations. All code
                   follows industry standards and is optimized for performance and SEO.
                 </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-6">
                   {[
                     { name: "React 18", desc: "Modern UI Library" },
                     { name: "Next.js 14", desc: "Full-Stack Framework" },
@@ -192,7 +192,7 @@ export default function HomePage() {
             transition={{ duration: 0.8, delay: 1 }}
           >
             <h2 className="text-4xl font-bold text-white text-center mb-12">How It Works</h2>
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
               {[
                 {
                   step: "01",

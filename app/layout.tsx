@@ -3,10 +3,10 @@ import type { Metadata } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "CodeCraft Studio - Transform Designs Into Code",
+  title: "Layoutrix - Transform Designs Into Code",
   description:
     "Upload your Figma files and images to generate beautiful, responsive websites with our smart code generator.",
-  generator: "CodeCraft Studio",
+  generator: "Layoutrix",
 }
 
 export default function RootLayout({

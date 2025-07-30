@@ -99,17 +99,21 @@ export default function SnakeGame() {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (!isPlaying) return
 
-      switch (e.key) {
-        case "ArrowUp":
+      switch (e.key.toLowerCase()) {
+        case "arrowup":
+        case "w":
           if (direction.y === 0) setDirection({ x: 0, y: -1 })
           break
-        case "ArrowDown":
+        case "arrowdown":
+        case "s":
           if (direction.y === 0) setDirection({ x: 0, y: 1 })
           break
-        case "ArrowLeft":
+        case "arrowleft":
+        case "a":
           if (direction.x === 0) setDirection({ x: -1, y: 0 })
           break
-        case "ArrowRight":
+        case "arrowright":
+        case "d":
           if (direction.x === 0) setDirection({ x: 1, y: 0 })
           break
       }
@@ -275,8 +279,8 @@ export default function SnakeGame() {
           </div>
 
           <div className="mt-6 text-center">
-            <div className="grid grid-cols-2 gap-4 text-sm text-cyan-300/70 dark:text-red-300/70">
-              <div>↑ ↓ ← → Arrow keys to move</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-cyan-300/70 dark:text-red-300/70">
+              <div>↑↓←→ Arrow keys or WASD to move</div>
               <div>Eat food to grow and score points</div>
             </div>
           </div>
