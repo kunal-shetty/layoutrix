@@ -146,12 +146,12 @@ This website was generated from your design file.
               Back to Upload
             </Button>
           </Link>
-          <h1 className="text-xl md:text-2xl font-bold text-white">Preview & Export</h1>
+          <h1 className="text-2xl font-bold text-white">Preview & Export</h1>
           <div className="flex items-center space-x-4">
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Button
                 onClick={exportCode}
-                className="w-full sm:w-auto bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 shadow-lg shadow-cyan-500/25 dark:shadow-red-500/25"
+                className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 shadow-lg shadow-cyan-500/25 dark:shadow-red-500/25"
               >
                 <Download className="w-4 h-4 mr-2" />
                 Export Code Package
@@ -162,7 +162,7 @@ This website was generated from your design file.
         </div>
       </header>
 
-      <div className="container mx-auto p-4 md:p-6">
+      <div className="container mx-auto p-6">
         <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8 }}>
           <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-2xl">
             <CardHeader>
@@ -177,25 +177,25 @@ This website was generated from your design file.
                       size="sm"
                       variant={activeDevice === "mobile" ? "default" : "ghost"}
                       onClick={() => setActiveDevice("mobile")}
-                      className="p-1.5 md:p-2"
+                      className="p-2"
                     >
-                      <Smartphone className="w-3 md:w-4 h-3 md:h-4" />
+                      <Smartphone className="w-4 h-4" />
                     </Button>
                     <Button
                       size="sm"
                       variant={activeDevice === "tablet" ? "default" : "ghost"}
                       onClick={() => setActiveDevice("tablet")}
-                      className="p-1.5 md:p-2"
+                      className="p-2"
                     >
-                      <Tablet className="w-3 md:w-4 h-3 md:h-4" />
+                      <Tablet className="w-4 h-4" />
                     </Button>
                     <Button
                       size="sm"
                       variant={activeDevice === "desktop" ? "default" : "ghost"}
                       onClick={() => setActiveDevice("desktop")}
-                      className="p-1.5 md:p-2"
+                      className="p-2"
                     >
-                      <Monitor className="w-3 md:w-4 h-3 md:h-4" />
+                      <Monitor className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>

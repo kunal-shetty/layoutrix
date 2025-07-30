@@ -11,8 +11,8 @@ import { Progress } from "@/components/ui/progress"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import SnakeGame from "@/components/snake-game"
-import { ThemeToggle } from "@/components/theme-toggle"
 import TicTacToeGame from "@/components/tic-tac-toe-game"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function UploadPage() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
@@ -111,68 +111,68 @@ export default function UploadPage() {
 
       <div className="relative z-10">
         {/* Header */}
-        <header className="p-6 border-b border-cyan-300/20 dark:border-red-400/20 backdrop-blur-sm">
+        <header className="p-4 md:p-6 border-b border-cyan-300/20 dark:border-red-400/20 backdrop-blur-sm">
           <div className="container mx-auto flex items-center justify-between">
             <Link href="/">
               <Button
                 variant="ghost"
-                className="text-cyan-400 dark:text-red-400 hover:text-cyan-300 dark:hover:text-red-300"
+                className="text-cyan-400 dark:text-red-400 hover:text-cyan-300 dark:hover:text-red-300 text-sm md:text-base"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Home
               </Button>
             </Link>
-            <h1 className="text-xl md:text-2xl font-bold text-white">Upload Your Design</h1>
+            <h1 className="text-lg md:text-2xl font-bold text-white">Upload Your Design</h1>
             <ThemeToggle />
           </div>
         </header>
 
-        <div className="container mx-auto p-6">
+        <div className="container mx-auto p-4 md:p-6">
           {!isGenerating ? (
-            <div className="max-w-3xl mx-auto px-4">
+            <div className="max-w-3xl mx-auto">
               <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8 }}>
                 <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-2xl">
-                  <CardHeader>
-                    <CardTitle className="text-white flex items-center text-2xl">
-                      <Upload className="w-6 h-6 mr-3 text-cyan-400 dark:text-red-400" />
+                  <CardHeader className="p-4 md:p-6">
+                    <CardTitle className="text-white flex items-center text-xl md:text-2xl">
+                      <Upload className="w-5 md:w-6 h-5 md:h-6 mr-3 text-cyan-400 dark:text-red-400" />
                       Upload Your Design File
                     </CardTitle>
-                    <p className="text-cyan-100/80 dark:text-red-100/80 text-lg">
+                    <p className="text-cyan-100/80 dark:text-red-100/80 text-base md:text-lg">
                       Support for Figma files, images, wireframes, and design mockups
                     </p>
                   </CardHeader>
-                  <CardContent className="space-y-8">
+                  <CardContent className="space-y-6 md:space-y-8 p-4 md:p-6">
                     <motion.div
                       className="border-2 border-dashed border-cyan-400/60 dark:border-red-400/60 rounded-xl p-8 md:p-16 text-center hover:border-cyan-400 dark:hover:border-red-400 transition-colors cursor-pointer bg-gradient-to-br from-cyan-500/5 to-blue-500/5 dark:from-red-500/5 dark:to-blue-500/5 shadow-inner"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      <div className="flex justify-center mb-6">
+                      <div className="flex justify-center mb-4 md:mb-6">
                         {uploadedFile ? (
-                          <div className="w-20 h-20 bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 rounded-full flex items-center justify-center shadow-lg shadow-cyan-500/30 dark:shadow-red-500/30">
-                            <FileImage className="w-10 h-10 text-white" />
+                          <div className="w-16 md:w-20 h-16 md:h-20 bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 rounded-full flex items-center justify-center shadow-lg shadow-cyan-500/30 dark:shadow-red-500/30">
+                            <FileImage className="w-8 md:w-10 h-8 md:h-10 text-white" />
                           </div>
                         ) : (
-                          <Upload className="w-20 h-20 text-cyan-400 dark:text-red-400" />
+                          <Upload className="w-16 md:w-20 h-16 md:h-20 text-cyan-400 dark:text-red-400" />
                         )}
                       </div>
-                      <p className="text-white/90 mb-3 text-xl font-medium">
+                      <p className="text-white/90 mb-3 text-lg md:text-xl font-medium">
                         {uploadedFile ? uploadedFile.name : "Drop your design file here or click to browse"}
                       </p>
-                      <p className="text-cyan-300/70 dark:text-red-300/70 mb-6">
+                      <p className="text-cyan-300/70 dark:text-red-300/70 mb-4 md:mb-6 text-sm md:text-base">
                         Supports .fig, .png, .jpg, .jpeg, .svg, .pdf, .sketch files up to 50MB
                       </p>
 
                       {/* Supported formats */}
-                      <div className="flex justify-center space-x-6">
+                      <div className="flex justify-center space-x-4 md:space-x-6">
                         {[
                           { icon: Figma, name: "Figma", color: "text-purple-400" },
                           { icon: ImageIcon, name: "Images", color: "text-green-400" },
                           { icon: FileImage, name: "Mockups", color: "text-blue-400" },
                         ].map((format) => (
                           <div key={format.name} className="text-center">
-                            <format.icon className={`w-8 h-8 mx-auto mb-1 ${format.color}`} />
+                            <format.icon className={`w-6 md:w-8 h-6 md:h-8 mx-auto mb-1 ${format.color}`} />
                             <p className="text-xs text-white/60">{format.name}</p>
                           </div>
                         ))}
@@ -191,20 +191,20 @@ export default function UploadPage() {
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-gradient-to-r from-cyan-500/10 to-blue-500/10 dark:from-red-500/10 dark:to-blue-500/10 border border-cyan-400/40 dark:border-red-400/40 rounded-lg p-6 shadow-lg"
+                        className="bg-gradient-to-r from-cyan-500/10 to-blue-500/10 dark:from-red-500/10 dark:to-blue-500/10 border border-cyan-400/40 dark:border-red-400/40 rounded-lg p-4 md:p-6 shadow-lg"
                       >
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-cyan-300 dark:text-red-300 font-medium text-lg">
+                        <div className="flex items-center justify-between flex-col md:flex-row space-y-4 md:space-y-0">
+                          <div className="text-center md:text-left">
+                            <p className="text-cyan-300 dark:text-red-300 font-medium text-base md:text-lg">
                               <strong>File selected:</strong> {uploadedFile.name}
                             </p>
-                            <p className="text-cyan-300/70 dark:text-red-300/70 mt-1">
+                            <p className="text-cyan-300/70 dark:text-red-300/70 mt-1 text-sm md:text-base">
                               Size: {(uploadedFile.size / 1024 / 1024).toFixed(2)} MB • Type:{" "}
                               {uploadedFile.type || "Unknown"}
                             </p>
                           </div>
-                          <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 rounded-lg flex items-center justify-center shadow-lg">
-                            <FileImage className="w-8 h-8 text-white" />
+                          <div className="w-12 md:w-16 h-12 md:h-16 bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 rounded-lg flex items-center justify-center shadow-lg">
+                            <FileImage className="w-6 md:w-8 h-6 md:h-8 text-white" />
                           </div>
                         </div>
                       </motion.div>
@@ -225,37 +225,41 @@ export default function UploadPage() {
               </motion.div>
             </div>
           ) : (
-            <div className="max-w-5xl mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="text-center mb-8"
+                className="text-center mb-6 md:mb-8"
               >
                 <h2 className="text-2xl md:text-4xl font-bold text-white mb-4">Generating Your Website...</h2>
-                <p className="text-lg md:text-xl text-cyan-300/90 dark:text-red-300/90 mb-6 px-4">
+                <p className="text-base md:text-xl text-cyan-300/90 dark:text-red-300/90 mb-6 px-4">
                   Our advanced engine is analyzing your design and creating production-ready code
                 </p>
 
                 {/* Progress Section */}
-                <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm mb-8 shadow-xl">
-                  <CardContent className="p-8">
+                <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm mb-6 md:mb-8 shadow-xl">
+                  <CardContent className="p-6 md:p-8">
                     <div className="mb-6">
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="text-white font-medium">{currentStep}</span>
-                        <span className="text-cyan-400 dark:text-red-400 font-bold">{Math.round(progress)}%</span>
+                      <div className="flex justify-between items-center mb-3 flex-col md:flex-row space-y-2 md:space-y-0">
+                        <span className="text-white font-medium text-sm md:text-base text-center md:text-left">
+                          {currentStep}
+                        </span>
+                        <span className="text-cyan-400 dark:text-red-400 font-bold text-lg md:text-xl">
+                          {Math.round(progress)}%
+                        </span>
                       </div>
-                      <Progress value={progress} className="h-3 bg-white/10 dark:bg-black/20" />
+                      <Progress value={progress} className="h-2 md:h-3 bg-white/10 dark:bg-black/20" />
                     </div>
                     <div className="flex items-center justify-center space-x-4">
                       <motion.div
                         animate={{ rotate: 360 }}
                         transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
                       >
-                        <Code className="w-8 h-8 text-cyan-400 dark:text-red-400" />
+                        <Code className="w-6 md:w-8 h-6 md:h-8 text-cyan-400 dark:text-red-400" />
                       </motion.div>
-                      <div className="text-left">
-                        <p className="text-white font-medium">Processing your design...</p>
-                        <p className="text-cyan-300/70 dark:text-red-300/70 text-sm">
+                      <div className="text-center md:text-left">
+                        <p className="text-white font-medium text-sm md:text-base">Processing your design...</p>
+                        <p className="text-cyan-300/70 dark:text-red-300/70 text-xs md:text-sm">
                           This usually takes 60-90 seconds
                         </p>
                       </div>
@@ -264,15 +268,16 @@ export default function UploadPage() {
                 </Card>
               </motion.div>
 
+              {/* Show TicTacToe on mobile, Snake on desktop */}
               {showGame && (
-                <div className="block md:hidden">
-                  <TicTacToeGame />
-                </div>
-              )}
-              {showGame && (
-                <div className="hidden md:block">
-                  <SnakeGame />
-                </div>
+                <>
+                  <div className="block md:hidden">
+                    <TicTacToeGame />
+                  </div>
+                  <div className="hidden md:block">
+                    <SnakeGame />
+                  </div>
+                </>
               )}
             </div>
           )}

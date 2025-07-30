@@ -69,12 +69,12 @@ export default function GalleryPage() {
               Back to Home
             </Button>
           </Link>
-          <h1 className="text-xl md:text-2xl font-bold text-white">Project Gallery</h1>
+          <h1 className="text-2xl font-bold text-white">Project Gallery</h1>
           <div></div>
         </div>
       </header>
 
-      <div className="container mx-auto p-4 md:p-6">
+      <div className="container mx-auto p-6">
         <motion.div
           className="text-center mb-12"
           initial={{ y: 50, opacity: 0 }}
@@ -88,7 +88,7 @@ export default function GalleryPage() {
           </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {projects.map((project, index) => (
             <motion.div
               key={project.id}
