@@ -4,15 +4,45 @@ import type React from "react"
 
 import { useState, useRef } from "react"
 import { motion } from "framer-motion"
-import { Upload, Code, ArrowLeft, FileImage, Figma, ImageIcon } from "lucide-react"
+import { Upload, Code, ArrowLeft, FileImage, Figma, ImageIcon, AlertCircle, CheckCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import SnakeGame from "@/components/snake-game"
 import TicTacToeGame from "@/components/tic-tac-toe-game"
 import { ThemeToggle } from "@/components/theme-toggle"
+
+interface GeneratedWebsite {
+  components: Array<{
+    type: string
+    content: string
+    styles: string
+    position: {
+      x: number
+      y: number
+      width: number
+      height: number
+    }
+  }>
+  layout: {
+    type: string
+    sections: string[]
+    colorScheme: {
+      primary: string
+      secondary: string
+      background: string
+      text: string
+    }
+  }
+  code: {
+    html: string
+    css: string
+    react: string
+  }
+}
 
 export default function UploadPage() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
@@ -20,6 +50,8 @@ export default function UploadPage() {
   const [showGame, setShowGame] = useState(false)
   const [progress, setProgress] = useState(0)
   const [currentStep, setCurrentStep] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  const [generatedWebsite, setGeneratedWebsite] = useState<GeneratedWebsite | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
@@ -27,6 +59,7 @@ export default function UploadPage() {
     const file = event.target.files?.[0]
     if (file) {
       setUploadedFile(file)
+      setError(null)
     }
   }
 
@@ -36,51 +69,79 @@ export default function UploadPage() {
     setIsGenerating(true)
     setShowGame(true)
     setProgress(0)
+    setError(null)
 
-    const steps = [
-      { text: "Analyzing design structure...", duration: 15000 },
-      { text: "Extracting components and layout...", duration: 20000 },
-      { text: "Generating React components...", duration: 15000 },
-      { text: "Applying responsive styling...", duration: 10000 },
-      { text: "Optimizing code structure...", duration: 8000 },
-      { text: "Finalizing export package...", duration: 7000 },
-    ]
+    try {
+      // Create form data
+      const formData = new FormData()
+      formData.append("file", uploadedFile)
 
-    let totalProgress = 0
-    const totalDuration = steps.reduce((sum, step) => sum + step.duration, 0)
+      const steps = [
+        { text: "Uploading and analyzing design...", duration: 10 },
+        { text: "Extracting UI components...", duration: 25 },
+        { text: "Identifying layout structure...", duration: 20 },
+        { text: "Generating React components...", duration: 25 },
+        { text: "Applying responsive styling...", duration: 15 },
+        { text: "Optimizing code structure...", duration: 5 },
+      ]
 
-    for (let i = 0; i < steps.length; i++) {
-      setCurrentStep(steps[i].text)
+      let currentProgress = 0
 
-      const stepProgress = (steps[i].duration / totalDuration) * 100
-      const startProgress = totalProgress
+      // Simulate progress while making API call
+      const progressInterval = setInterval(() => {
+        if (currentProgress < 90) {
+          currentProgress += Math.random() * 2
+          setProgress(Math.min(currentProgress, 90))
 
-      // Animate progress for this step
-      const stepInterval = setInterval(
-        () => {
-          totalProgress += 0.5
-          if (totalProgress >= startProgress + stepProgress) {
-            clearInterval(stepInterval)
-            totalProgress = startProgress + stepProgress
+          // Update step based on progress
+          const stepIndex = Math.floor((currentProgress / 100) * steps.length)
+          if (steps[stepIndex]) {
+            setCurrentStep(steps[stepIndex].text)
           }
-          setProgress(Math.min(totalProgress, 100))
-        },
-        steps[i].duration / (stepProgress * 2),
-      )
+        }
+      }, 500)
 
-      await new Promise((resolve) => setTimeout(resolve, steps[i].duration))
+      // Make API call
+      const response = await fetch("/api/generate-website", {
+        method: "POST",
+        body: formData,
+      })
+
+      clearInterval(progressInterval)
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to generate website")
+      }
+
+      const result = await response.json()
+
+      if (!result.success) {
+        throw new Error(result.error || "Failed to generate website")
+      }
+
+      setGeneratedWebsite(result.data)
+      setProgress(100)
+      setCurrentStep("Generation complete!")
+
+      // Store the generated website data
+      localStorage.setItem("generatedWebsite", JSON.stringify(result.data))
+
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+
+      setIsGenerating(false)
+      setShowGame(false)
+
+      // Navigate to preview page
+      router.push("/preview")
+    } catch (error) {
+      console.error("Error generating website:", error)
+      setError(error instanceof Error ? error.message : "An unexpected error occurred")
+      setIsGenerating(false)
+      setShowGame(false)
+      setProgress(0)
+      setCurrentStep("")
     }
-
-    setProgress(100)
-    setCurrentStep("Generation complete!")
-
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    setIsGenerating(false)
-    setShowGame(false)
-
-    // Navigate to preview page with file data
-    router.push("/preview")
   }
 
   return (
@@ -131,6 +192,13 @@ export default function UploadPage() {
           {!isGenerating ? (
             <div className="max-w-3xl mx-auto">
               <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8 }}>
+                {error && (
+                  <Alert className="mb-6 border-red-500/50 bg-red-500/10">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription className="text-red-200">{error}</AlertDescription>
+                  </Alert>
+                )}
+
                 <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-2xl">
                   <CardHeader className="p-4 md:p-6">
                     <CardTitle className="text-white flex items-center text-xl md:text-2xl">
@@ -138,7 +206,7 @@ export default function UploadPage() {
                       Upload Your Design File
                     </CardTitle>
                     <p className="text-cyan-100/80 dark:text-red-100/80 text-base md:text-lg">
-                      Support for Figma files, images, wireframes, and design mockups
+                      Our AI will analyze your design and generate production-ready React code
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-6 md:space-y-8 p-4 md:p-6">
@@ -195,8 +263,9 @@ export default function UploadPage() {
                       >
                         <div className="flex items-center justify-between flex-col md:flex-row space-y-4 md:space-y-0">
                           <div className="text-center md:text-left">
-                            <p className="text-cyan-300 dark:text-red-300 font-medium text-base md:text-lg">
-                              <strong>File selected:</strong> {uploadedFile.name}
+                            <p className="text-cyan-300 dark:text-red-300 font-medium text-base md:text-lg flex items-center justify-center md:justify-start">
+                              <CheckCircle className="w-5 h-5 mr-2" />
+                              <strong>File ready:</strong> {uploadedFile.name}
                             </p>
                             <p className="text-cyan-300/70 dark:text-red-300/70 mt-1 text-sm md:text-base">
                               Size: {(uploadedFile.size / 1024 / 1024).toFixed(2)} MB • Type:{" "}
@@ -217,7 +286,7 @@ export default function UploadPage() {
                         className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white py-3 md:py-4 text-lg md:text-xl shadow-lg shadow-cyan-500/30 dark:shadow-red-500/30 border border-cyan-400/50 dark:border-red-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Code className="w-5 md:w-6 h-5 md:h-6 mr-2 md:mr-3" />
-                        Generate Website Code
+                        Generate Website with AI
                       </Button>
                     </motion.div>
                   </CardContent>
@@ -231,9 +300,9 @@ export default function UploadPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center mb-6 md:mb-8"
               >
-                <h2 className="text-2xl md:text-4xl font-bold text-white mb-4">Generating Your Website...</h2>
+                <h2 className="text-2xl md:text-4xl font-bold text-white mb-4">AI is Analyzing Your Design...</h2>
                 <p className="text-base md:text-xl text-cyan-300/90 dark:text-red-300/90 mb-6 px-4">
-                  Our advanced engine is analyzing your design and creating production-ready code
+                  Our advanced AI is analyzing your design and creating production-ready React code
                 </p>
 
                 {/* Progress Section */}
@@ -258,9 +327,9 @@ export default function UploadPage() {
                         <Code className="w-6 md:w-8 h-6 md:h-8 text-cyan-400 dark:text-red-400" />
                       </motion.div>
                       <div className="text-center md:text-left">
-                        <p className="text-white font-medium text-sm md:text-base">Processing your design...</p>
+                        <p className="text-white font-medium text-sm md:text-base">AI is processing your design...</p>
                         <p className="text-cyan-300/70 dark:text-red-300/70 text-xs md:text-sm">
-                          This usually takes 60-90 seconds
+                          This usually takes 30-60 seconds
                         </p>
                       </div>
                     </div>

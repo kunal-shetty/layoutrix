@@ -1,346 +1,429 @@
 "use client"
 
-import { useState } from "react"
-import { motion } from "framer-motion"
-import { Download, ArrowLeft, Smartphone, Monitor, Tablet, Eye, Code2, FileCode } from "lucide-react"
+import { useState, useEffect } from "react"
+import { ArrowLeft, Download, Smartphone, Tablet, Monitor, Code2, Eye, Copy, Check, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { ThemeToggle } from "@/components/theme-toggle"
 
+interface GeneratedWebsite {
+  components: Array<{
+    type: string
+    content: string
+    styles: string
+    position: {
+      x: number
+      y: number
+      width: number
+      height: number
+    }
+  }>
+  layout: {
+    type: string
+    sections: string[]
+    colorScheme: {
+      primary: string
+      secondary: string
+      background: string
+      text: string
+    }
+  }
+  code: {
+    html: string
+    css: string
+    react: string
+  }
+}
+
 export default function PreviewPage() {
-  const [activeDevice, setActiveDevice] = useState("desktop")
+  const [device, setDevice] = useState<"mobile" | "tablet" | "desktop">("desktop")
+  const [copied, setCopied] = useState(false)
+  const [generatedWebsite, setGeneratedWebsite] = useState<GeneratedWebsite | null>(null)
+  const [isOptimizing, setIsOptimizing] = useState(false)
 
-  const generatedCode = `import React from 'react'
-import { motion } from 'framer-motion'
+  useEffect(() => {
+    // Load generated website data from localStorage
+    const savedData = localStorage.getItem("generatedWebsite")
+    if (savedData) {
+      try {
+        setGeneratedWebsite(JSON.parse(savedData))
+      } catch (error) {
+        console.error("Error parsing generated website data:", error)
+      }
+    }
+  }, [])
 
-export default function GeneratedWebsite() {
-  return (
-    <motion.div 
-      className="min-h-screen bg-gradient-to-br from-teal-400 via-cyan-500 to-blue-500"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1 }}
-    >
-      <div className="container mx-auto px-4 py-16">
-        <motion.header 
-          className="text-center mb-16"
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-        >
-          <h1 className="text-6xl font-bold text-white mb-6 drop-shadow-lg">
-            Welcome to Your Generated Site
-          </h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto leading-relaxed">
-            This beautiful website was generated from your design with precision and modern best practices!
-          </p>
-        </motion.header>
-        
-        <motion.section 
-          className="grid md:grid-cols-3 gap-8"
-          initial={{ y: 50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.8 }}
-        >
-          {[1, 2, 3].map((item) => (
-            <motion.div
-              key={item}
-              className="bg-white/10 backdrop-blur-sm rounded-xl p-8 text-white shadow-xl border border-white/20"
-              whileHover={{ scale: 1.05, y: -5 }}
-              transition={{ duration: 0.2 }}
-            >
-              <div className="w-12 h-12 bg-white/20 rounded-lg mb-4 flex items-center justify-center">
-                <span className="text-2xl font-bold">{item}</span>
-              </div>
-              <h3 className="text-xl font-semibold mb-4">Feature Component {item}</h3>
-              <p className="text-white/80 leading-relaxed">
-                Beautiful responsive component generated from your design with proper spacing, typography, and interactions.
-              </p>
-            </motion.div>
-          ))}
-        </motion.section>
-        
-        <motion.footer
-          className="text-center mt-16 py-8 border-t border-white/20"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-        >
-          <p className="text-white/70">Generated with modern React components and Tailwind CSS</p>
-        </motion.footer>
-      </div>
-    </motion.div>
-  )
-}`
+  const deviceSizes = {
+    mobile: { width: "375px", height: "667px" },
+    tablet: { width: "768px", height: "1024px" },
+    desktop: { width: "100%", height: "100%" },
+  }
 
-  const exportCode = () => {
-    // Create a more comprehensive export package
-    const files = {
-      "components/GeneratedWebsite.tsx": generatedCode,
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (error) {
+      console.error("Failed to copy:", error)
+    }
+  }
+
+  const optimizeCode = async (type: string) => {
+    if (!generatedWebsite) return
+
+    setIsOptimizing(true)
+    try {
+      const response = await fetch("/api/optimize-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: generatedWebsite.code.react,
+          optimizationType: type,
+        }),
+      })
+
+      const result = await response.json()
+      if (result.success) {
+        setGeneratedWebsite({
+          ...generatedWebsite,
+          code: {
+            ...generatedWebsite.code,
+            react: result.optimizedCode,
+          },
+        })
+      }
+    } catch (error) {
+      console.error("Error optimizing code:", error)
+    } finally {
+      setIsOptimizing(false)
+    }
+  }
+
+  const exportProject = () => {
+    if (!generatedWebsite) return
+
+    const projectFiles = {
       "package.json": JSON.stringify(
         {
-          name: "generated-website",
+          name: "layoutrix-generated-website",
           version: "1.0.0",
+          private: true,
+          scripts: {
+            dev: "next dev",
+            build: "next build",
+            start: "next start",
+            lint: "next lint",
+          },
           dependencies: {
+            next: "^14.0.0",
             react: "^18.0.0",
             "react-dom": "^18.0.0",
-            "framer-motion": "^10.0.0",
             tailwindcss: "^3.0.0",
           },
         },
         null,
         2,
       ),
+      "app/page.tsx": generatedWebsite.code.react,
+      "app/layout.tsx": `import './globals.css'
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}`,
+      "app/globals.css": `@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+${generatedWebsite.code.css}`,
       "tailwind.config.js": `module.exports = {
-  content: ['./src/**/*.{js,jsx,ts,tsx}'],
+  content: [
+    './pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        primary: '${generatedWebsite.layout.colorScheme.primary}',
+        secondary: '${generatedWebsite.layout.colorScheme.secondary}',
+      }
+    },
   },
   plugins: [],
 }`,
-      "README.md": `# Generated Website
-
-This website was generated from your design file.
-
-## Getting Started
-
-1. Install dependencies: \`npm install\`
-2. Start development server: \`npm run dev\`
-3. Build for production: \`npm run build\`
-
-## Features
-
-- Responsive design
-- Modern React components
-- Tailwind CSS styling
-- Framer Motion animations
-- TypeScript support
-`,
     }
 
-    // Create and download zip file simulation
-    const blob = new Blob([JSON.stringify(files, null, 2)], { type: "application/json" })
+    // Create and download zip file (simplified version)
+    const blob = new Blob([JSON.stringify(projectFiles, null, 2)], { type: "application/json" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = "generated-website-package.json"
+    a.download = "layoutrix-website-project.json"
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
   }
 
+  if (!generatedWebsite) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-900 via-blue-900 to-emerald-900 dark:from-slate-900 dark:via-red-900 dark:to-blue-900 flex items-center justify-center">
+        <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm">
+          <CardContent className="p-8 text-center">
+            <h2 className="text-2xl font-bold text-white mb-4">No Generated Website Found</h2>
+            <p className="text-cyan-300/70 dark:text-red-300/70 mb-6">
+              Please upload a design file first to generate a website.
+            </p>
+            <Link href="/upload">
+              <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500">
+                Upload Design
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-900 via-blue-900 to-emerald-900 dark:from-slate-900 dark:via-red-900 dark:to-blue-900">
-      {/* Header */}
-      <header className="p-4 md:p-6 border-b border-cyan-300/20 dark:border-red-400/20 backdrop-blur-sm">
-        <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link href="/upload">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-cyan-400 dark:text-red-400 hover:text-cyan-300 dark:hover:text-red-300 w-full sm:w-auto"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Upload
-            </Button>
-          </Link>
-          <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white text-center">Preview & Export</h1>
-          <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto justify-center sm:justify-end">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex-1 sm:flex-none">
-              <Button
-                onClick={exportCode}
-                size="sm"
-                className="w-full sm:w-auto bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 shadow-lg shadow-cyan-500/25 dark:shadow-red-500/25 text-xs sm:text-sm"
-              >
-                <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                <span className="hidden sm:inline">Export Code Package</span>
-                <span className="sm:hidden">Export</span>
-              </Button>
-            </motion.div>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-
-      <div className="container mx-auto p-4 md:p-6">
-        <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8 }}>
-          <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-2xl">
-            <CardHeader className="p-4 md:p-6">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <CardTitle className="text-white flex items-center text-lg sm:text-xl md:text-2xl">
-                  <Eye className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 text-cyan-400 dark:text-red-400 flex-shrink-0" />
-                  <span className="break-words">Generated Website Preview</span>
-                </CardTitle>
-                <div className="flex items-center space-x-1 sm:space-x-2 w-full sm:w-auto justify-center sm:justify-end">
-                  <div className="flex items-center space-x-1 bg-white/10 dark:bg-black/20 rounded-lg p-1 border border-cyan-300/20 dark:border-red-400/20">
-                    <Button
-                      size="sm"
-                      variant={activeDevice === "mobile" ? "default" : "ghost"}
-                      onClick={() => setActiveDevice("mobile")}
-                      className="p-1.5 sm:p-2 h-8 w-8 sm:h-9 sm:w-9"
-                    >
-                      <Smartphone className="w-3 h-3 sm:w-4 sm:h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={activeDevice === "tablet" ? "default" : "ghost"}
-                      onClick={() => setActiveDevice("tablet")}
-                      className="p-1.5 sm:p-2 h-8 w-8 sm:h-9 sm:w-9"
-                    >
-                      <Tablet className="w-3 h-3 sm:w-4 sm:h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={activeDevice === "desktop" ? "default" : "ghost"}
-                      onClick={() => setActiveDevice("desktop")}
-                      className="p-1.5 sm:p-2 h-8 w-8 sm:h-9 sm:w-9"
-                    >
-                      <Monitor className="w-3 h-3 sm:w-4 sm:h-4" />
-                    </Button>
-                  </div>
+      <div className="relative z-10">
+        {/* Header */}
+        <header className="p-4 md:p-6 border-b border-cyan-300/20 dark:border-red-400/20 backdrop-blur-sm">
+          <div className="container mx-auto">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <Link href="/upload">
+                  <Button
+                    variant="ghost"
+                    className="text-cyan-400 dark:text-red-400 hover:text-cyan-300 dark:hover:text-red-300 text-xs sm:text-sm"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back
+                  </Button>
+                </Link>
+                <div>
+                  <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white break-words">
+                    Generated Website Preview
+                  </h1>
+                  <Badge variant="secondary" className="mt-1 text-xs">
+                    {generatedWebsite.layout.type} Layout
+                  </Badge>
                 </div>
               </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Tabs defaultValue="preview" className="h-full">
-                <TabsList className="grid w-full grid-cols-2 bg-white/10 dark:bg-black/20 border-b border-cyan-300/20 dark:border-red-400/20 rounded-none">
-                  <TabsTrigger
-                    value="preview"
-                    className="text-white data-[state=active]:bg-cyan-500/20 dark:data-[state=active]:bg-red-500/20 text-sm sm:text-base"
-                  >
-                    <Eye className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Live Preview</span>
-                    <span className="sm:hidden">Preview</span>
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="code"
-                    className="text-white data-[state=active]:bg-cyan-500/20 dark:data-[state=active]:bg-red-500/20 text-sm sm:text-base"
-                  >
-                    <Code2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Generated Code</span>
-                    <span className="sm:hidden">Code</span>
-                  </TabsTrigger>
-                </TabsList>
 
-                <TabsContent value="preview" className="p-4 sm:p-6 h-[500px] sm:h-[600px] md:h-[700px]">
-                  <div
-                    className={`
-                    h-full rounded-xl border border-cyan-300/30 dark:border-red-400/30 bg-white/5 dark:bg-black/10 overflow-hidden shadow-inner
-                    ${activeDevice === "mobile" ? "max-w-sm mx-auto" : ""}
-                    ${activeDevice === "tablet" ? "max-w-2xl mx-auto" : ""}
-                  `}
-                  >
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="h-full flex items-center justify-center bg-gradient-to-br from-teal-400 via-cyan-500 to-blue-500 dark:from-red-500 dark:via-blue-500 dark:to-purple-500"
+              <div className="flex items-center gap-2">
+                {/* Device selector */}
+                <div className="flex bg-white/10 dark:bg-black/20 rounded-lg p-1">
+                  {[
+                    { key: "mobile", icon: Smartphone },
+                    { key: "tablet", icon: Tablet },
+                    { key: "desktop", icon: Monitor },
+                  ].map(({ key, icon: Icon }) => (
+                    <Button
+                      key={key}
+                      variant={device === key ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => setDevice(key as typeof device)}
+                      className="h-8 w-8 sm:h-9 sm:w-9 p-0"
                     >
-                      <div className="text-center text-white p-4 sm:p-8">
-                        <motion.h2
-                          className={`font-bold mb-4 sm:mb-6 drop-shadow-lg ${
-                            activeDevice === "mobile" ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl md:text-5xl"
-                          }`}
-                          animate={{
-                            backgroundPosition: ["0%", "100%"],
-                          }}
-                          transition={{
-                            duration: 3,
-                            repeat: Number.POSITIVE_INFINITY,
-                            repeatType: "reverse",
-                          }}
-                          style={{
-                            background: "linear-gradient(45deg, #fff, #f0f0f0, #fff)",
-                            backgroundSize: "200% 200%",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent",
-                          }}
-                        >
-                          Your Generated Website
-                        </motion.h2>
-                        <motion.p
-                          className={`opacity-90 mb-8 sm:mb-12 leading-relaxed ${
-                            activeDevice === "mobile" ? "text-sm sm:text-base" : "text-lg sm:text-xl"
-                          }`}
-                          initial={{ y: 20, opacity: 0 }}
-                          animate={{ y: 0, opacity: 0.9 }}
-                          transition={{ delay: 0.5 }}
-                        >
-                          Beautiful, responsive, and ready to deploy with modern best practices!
-                        </motion.p>
-                        <motion.div
-                          className={`grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto ${
-                            activeDevice === "mobile" ? "max-w-xs" : ""
-                          }`}
-                          initial={{ y: 20, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          transition={{ delay: 0.7 }}
-                        >
-                          {[...Array(3)].map((_, i) => (
-                            <motion.div
-                              key={i}
-                              className={`bg-white/20 rounded-xl backdrop-blur-sm border border-white/30 flex items-center justify-center shadow-lg ${
-                                activeDevice === "mobile" ? "h-16 sm:h-20" : "h-20 sm:h-24"
-                              }`}
-                              animate={{
-                                y: [0, -10, 0],
-                              }}
-                              transition={{
-                                duration: 2,
-                                repeat: Number.POSITIVE_INFINITY,
-                                delay: i * 0.2,
-                              }}
-                            >
-                              <div
-                                className={`bg-white/30 rounded-lg flex items-center justify-center ${
-                                  activeDevice === "mobile" ? "w-6 h-6 sm:w-8 sm:h-8" : "w-8 h-8"
-                                }`}
-                              >
-                                <span
-                                  className={`text-white font-bold ${
-                                    activeDevice === "mobile" ? "text-sm" : "text-base"
-                                  }`}
-                                >
-                                  {i + 1}
-                                </span>
-                              </div>
-                            </motion.div>
-                          ))}
-                        </motion.div>
-                      </div>
-                    </motion.div>
-                  </div>
-                </TabsContent>
+                      <Icon className="w-3 h-3 sm:w-4 sm:h-4" />
+                    </Button>
+                  ))}
+                </div>
 
-                <TabsContent value="code" className="p-4 sm:p-6 h-[500px] sm:h-[600px] md:h-[700px]">
-                  <div className="h-full bg-slate-900 dark:bg-black rounded-xl border border-cyan-300/30 dark:border-red-400/30 overflow-hidden shadow-inner">
-                    <div className="flex items-center justify-between p-3 sm:p-4 border-b border-slate-700 dark:border-red-900/50 bg-slate-800 dark:bg-black/50">
-                      <div className="flex items-center space-x-2">
-                        <FileCode className="w-3 h-3 sm:w-4 sm:h-4 text-cyan-400 dark:text-red-400" />
-                        <span className="text-white text-xs sm:text-sm font-medium">GeneratedWebsite.tsx</span>
-                      </div>
-                      <div className="flex space-x-1">
-                        <div className="w-2 h-2 sm:w-3 sm:h-3 bg-red-500 rounded-full"></div>
-                        <div className="w-2 h-2 sm:w-3 sm:h-3 bg-yellow-500 rounded-full"></div>
-                        <div className="w-2 h-2 sm:w-3 sm:h-3 bg-green-500 rounded-full"></div>
-                      </div>
+                <Button
+                  onClick={exportProject}
+                  className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 text-xs sm:text-sm px-3 sm:px-4"
+                >
+                  <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">Export Project</span>
+                  <span className="sm:hidden">Export</span>
+                </Button>
+
+                <ThemeToggle />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div className="container mx-auto p-4 md:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Preview Panel */}
+            <div className="lg:col-span-2">
+              <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-xl">
+                <CardHeader className="p-4">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-white flex items-center text-lg">
+                      <Eye className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
+                      Live Preview
+                    </CardTitle>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => optimizeCode("performance")}
+                        disabled={isOptimizing}
+                        className="text-xs"
+                      >
+                        {isOptimizing ? <RefreshCw className="w-3 h-3 animate-spin" /> : "Optimize"}
+                      </Button>
                     </div>
-                    <motion.pre
-                      className="p-3 sm:p-6 text-xs sm:text-sm text-cyan-400 dark:text-red-400 font-mono h-full overflow-auto bg-slate-900 dark:bg-black"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.5 }}
-                    >
-                      <code>{generatedCode}</code>
-                    </motion.pre>
                   </div>
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </motion.div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="bg-gray-100 dark:bg-gray-900 rounded-lg m-4 overflow-hidden">
+                    <div
+                      className="mx-auto transition-all duration-300 bg-white dark:bg-gray-800 shadow-lg"
+                      style={{
+                        width: device === "desktop" ? "100%" : deviceSizes[device].width,
+                        height: device === "desktop" ? "600px" : deviceSizes[device].height,
+                        maxWidth: "100%",
+                      }}
+                    >
+                      <iframe
+                        srcDoc={`
+                          <!DOCTYPE html>
+                          <html>
+                            <head>
+                              <script src="https://cdn.tailwindcss.com"></script>
+                              <style>${generatedWebsite.code.css}</style>
+                            </head>
+                            <body>
+                              ${generatedWebsite.code.html}
+                            </body>
+                          </html>
+                        `}
+                        className="w-full h-full border-0"
+                        title="Website Preview"
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Code Panel */}
+            <div className="lg:col-span-1">
+              <Card className="bg-white/5 dark:bg-black/20 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-xl h-full">
+                <CardHeader className="p-4">
+                  <CardTitle className="text-white flex items-center text-lg">
+                    <Code2 className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
+                    Generated Code
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-4">
+                  <Tabs defaultValue="react" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3 mb-4">
+                      <TabsTrigger value="react" className="text-xs">
+                        React
+                      </TabsTrigger>
+                      <TabsTrigger value="html" className="text-xs">
+                        HTML
+                      </TabsTrigger>
+                      <TabsTrigger value="css" className="text-xs">
+                        CSS
+                      </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="react" className="space-y-4">
+                      <div className="relative">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => copyToClipboard(generatedWebsite.code.react)}
+                          className="absolute top-2 right-2 z-10 text-xs"
+                        >
+                          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        </Button>
+                        <pre className="bg-gray-900 text-green-400 p-4 rounded-lg text-xs sm:text-sm overflow-auto max-h-96 font-mono">
+                          <code>{generatedWebsite.code.react}</code>
+                        </pre>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="html" className="space-y-4">
+                      <div className="relative">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => copyToClipboard(generatedWebsite.code.html)}
+                          className="absolute top-2 right-2 z-10 text-xs"
+                        >
+                          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        </Button>
+                        <pre className="bg-gray-900 text-blue-400 p-4 rounded-lg text-xs sm:text-sm overflow-auto max-h-96 font-mono">
+                          <code>{generatedWebsite.code.html}</code>
+                        </pre>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="css" className="space-y-4">
+                      <div className="relative">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => copyToClipboard(generatedWebsite.code.css)}
+                          className="absolute top-2 right-2 z-10 text-xs"
+                        >
+                          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        </Button>
+                        <pre className="bg-gray-900 text-purple-400 p-4 rounded-lg text-xs sm:text-sm overflow-auto max-h-96 font-mono">
+                          <code>{generatedWebsite.code.css}</code>
+                        </pre>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+
+                  {/* Component Analysis */}
+                  <div className="mt-6 space-y-4">
+                    <h3 className="text-white font-semibold text-sm">Detected Components:</h3>
+                    <div className="space-y-2">
+                      {generatedWebsite.components.map((component, index) => (
+                        <div key={index} className="bg-white/5 dark:bg-black/20 rounded-lg p-3">
+                          <div className="flex justify-between items-center">
+                            <span className="text-cyan-300 dark:text-red-300 font-medium text-sm">
+                              {component.type}
+                            </span>
+                            <Badge variant="outline" className="text-xs">
+                              {component.position.width}x{component.position.height}
+                            </Badge>
+                          </div>
+                          <p className="text-white/70 text-xs mt-1 truncate">{component.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Color Scheme */}
+                  <div className="mt-6 space-y-4">
+                    <h3 className="text-white font-semibold text-sm">Color Scheme:</h3>
+                    <div className="grid grid-cols-2 gap-2">
+                      {Object.entries(generatedWebsite.layout.colorScheme).map(([key, color]) => (
+                        <div key={key} className="flex items-center space-x-2">
+                          <div className="w-4 h-4 rounded border border-white/20" style={{ backgroundColor: color }} />
+                          <span className="text-white/70 text-xs capitalize">{key}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
