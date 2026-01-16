@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { motion } from "framer-motion"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Gamepad2 } from "lucide-react"
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT"
 type Position = { x: number; y: number }
@@ -19,7 +20,13 @@ export default function SnakeGame() {
   const [direction, setDirection] = useState<Direction>(INITIAL_DIRECTION)
   const [gameOver, setGameOver] = useState(false)
   const [score, setScore] = useState(0)
+  const [highScore, setHighScore] = useState(0)
   const [gameStarted, setGameStarted] = useState(false)
+
+  useEffect(() => {
+    const saved = localStorage.getItem("snakeHighScore")
+    if (saved) setHighScore(Number.parseInt(saved))
+  }, [])
 
   const generateFood = useCallback((): Position => {
     let newFood: Position
@@ -48,7 +55,6 @@ export default function SnakeGame() {
       const newSnake = [...currentSnake]
       const head = { ...newSnake[0] }
 
-      // Move head based on direction
       switch (direction) {
         case "UP":
           head.y -= 1
@@ -64,21 +70,26 @@ export default function SnakeGame() {
           break
       }
 
-      // Check wall collision
       if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
         setGameOver(true)
+        if (score > highScore) {
+          setHighScore(score)
+          localStorage.setItem("snakeHighScore", score.toString())
+        }
         return currentSnake
       }
 
-      // Check self collision
       if (newSnake.some((segment) => segment.x === head.x && segment.y === head.y)) {
         setGameOver(true)
+        if (score > highScore) {
+          setHighScore(score)
+          localStorage.setItem("snakeHighScore", score.toString())
+        }
         return currentSnake
       }
 
       newSnake.unshift(head)
 
-      // Check food collision
       if (head.x === food.x && head.y === food.y) {
         setScore((prev) => prev + 10)
         setFood(generateFood())
@@ -88,9 +99,8 @@ export default function SnakeGame() {
 
       return newSnake
     })
-  }, [direction, food, gameOver, gameStarted, generateFood])
+  }, [direction, food, gameOver, gameStarted, generateFood, score, highScore])
 
-  // Handle keyboard input (WASD)
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (!gameStarted || gameOver) return
@@ -117,41 +127,38 @@ export default function SnakeGame() {
     return () => window.removeEventListener("keydown", handleKeyPress)
   }, [direction, gameStarted, gameOver])
 
-  // Game loop
   useEffect(() => {
     if (!gameStarted || gameOver) return
-
-    const gameInterval = setInterval(moveSnake, 150)
+    const gameInterval = setInterval(moveSnake, 120)
     return () => clearInterval(gameInterval)
   }, [moveSnake, gameStarted, gameOver])
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-2xl mx-auto">
-      <Card className="bg-white/10 dark:bg-black/30 border-cyan-300/30 dark:border-red-400/30 backdrop-blur-sm shadow-xl">
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-lg mx-auto">
+      <Card className="bg-black/50 dark:bg-black/70 border-emerald-500/30 dark:border-red-500/30 backdrop-blur-sm">
         <CardHeader className="text-center pb-4">
           <CardTitle className="text-white text-xl flex items-center justify-center space-x-2">
-            <span>🐍</span>
+            <Gamepad2 className="w-5 h-5 text-emerald-400 dark:text-red-400" />
             <span>Snake Game</span>
           </CardTitle>
-          <div className="flex justify-center space-x-6 text-lg">
-            <span className="text-cyan-300 dark:text-red-300">Score: {score}</span>
-            {gameOver && <span className="text-red-400 font-bold">Game Over!</span>}
+          <div className="flex justify-center space-x-6 text-sm">
+            <span className="text-emerald-300 dark:text-red-300">Score: {score}</span>
+            <span className="text-emerald-400/60 dark:text-red-400/60">Best: {highScore}</span>
           </div>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="relative bg-black/50 rounded-lg p-4 mx-auto" style={{ width: "fit-content" }}>
+        <CardContent className="space-y-4">
+          <div className="relative bg-black/60 rounded-lg p-2 mx-auto" style={{ width: "fit-content" }}>
             <div
-              className="grid gap-0 border-2 border-cyan-400/50 dark:border-red-400/50 rounded"
+              className="grid gap-0 border-2 border-emerald-500/40 dark:border-red-500/40 rounded"
               style={{
                 gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
-                width: "400px",
-                height: "400px",
+                width: "320px",
+                height: "320px",
               }}
             >
               {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, index) => {
                 const x = index % GRID_SIZE
                 const y = Math.floor(index / GRID_SIZE)
-
                 const isSnake = snake.some((segment) => segment.x === x && segment.y === y)
                 const isHead = snake[0]?.x === x && snake[0]?.y === y
                 const isFood = food.x === x && food.y === y
@@ -159,14 +166,14 @@ export default function SnakeGame() {
                 return (
                   <div
                     key={index}
-                    className={`aspect-square border border-gray-800/30 ${
+                    className={`aspect-square ${
                       isFood
                         ? "bg-red-500 rounded-full shadow-lg shadow-red-500/50"
                         : isSnake
                           ? isHead
-                            ? "bg-gradient-to-r from-cyan-400 to-blue-500 dark:from-red-400 dark:to-blue-500 rounded shadow-lg"
-                            : "bg-cyan-500/80 dark:bg-red-500/80 rounded-sm"
-                          : "bg-gray-900/20"
+                            ? "bg-gradient-to-r from-emerald-400 to-teal-500 dark:from-red-400 dark:to-blue-500 rounded shadow-lg"
+                            : "bg-emerald-500/80 dark:bg-red-500/80 rounded-sm"
+                          : "bg-gray-900/30"
                     }`}
                   />
                 )
@@ -174,31 +181,43 @@ export default function SnakeGame() {
             </div>
           </div>
 
-          <div className="text-center space-y-4">
-            <div className="text-white/80 text-sm">
-              Use <kbd className="px-2 py-1 bg-white/20 rounded text-cyan-400 dark:text-red-400 font-mono">W A S D</kbd>{" "}
-              keys to control the snake
+          <div className="text-center space-y-3">
+            <div className="text-white/70 text-sm">
+              Use{" "}
+              <kbd className="px-2 py-1 bg-emerald-500/20 dark:bg-red-500/20 rounded text-emerald-400 dark:text-red-400 font-mono mx-1">
+                W
+              </kbd>
+              <kbd className="px-2 py-1 bg-emerald-500/20 dark:bg-red-500/20 rounded text-emerald-400 dark:text-red-400 font-mono mx-1">
+                A
+              </kbd>
+              <kbd className="px-2 py-1 bg-emerald-500/20 dark:bg-red-500/20 rounded text-emerald-400 dark:text-red-400 font-mono mx-1">
+                S
+              </kbd>
+              <kbd className="px-2 py-1 bg-emerald-500/20 dark:bg-red-500/20 rounded text-emerald-400 dark:text-red-400 font-mono mx-1">
+                D
+              </kbd>
+              keys to move
             </div>
 
             {!gameStarted ? (
               <Button
                 onClick={resetGame}
-                className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white px-8 py-3 text-lg shadow-lg"
+                className="bg-gradient-to-r from-emerald-500 to-teal-500 dark:from-red-500 dark:to-blue-500 text-white px-8 py-3 glow-emerald dark:glow-cyber"
               >
                 Start Game
               </Button>
             ) : gameOver ? (
-              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="space-y-3">
-                <div className="text-white text-lg">Final Score: {score}</div>
+              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="space-y-2">
+                <div className="text-red-400 font-bold">Game Over! Score: {score}</div>
                 <Button
                   onClick={resetGame}
-                  className="bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-red-500 dark:to-blue-500 hover:from-cyan-600 hover:to-blue-600 dark:hover:from-red-600 dark:hover:to-blue-600 text-white px-8 py-3 text-lg shadow-lg"
+                  className="bg-gradient-to-r from-emerald-500 to-teal-500 dark:from-red-500 dark:to-blue-500 text-white px-8 py-3 glow-emerald dark:glow-cyber"
                 >
                   Play Again
                 </Button>
               </motion.div>
             ) : (
-              <div className="text-cyan-300/80 dark:text-red-300/80">Game in progress... Use WASD to move!</div>
+              <div className="text-emerald-300/60 dark:text-red-300/60 text-sm">Game in progress...</div>
             )}
           </div>
         </CardContent>

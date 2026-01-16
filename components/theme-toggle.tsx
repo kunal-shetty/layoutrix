@@ -9,7 +9,6 @@ export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false)
 
   useEffect(() => {
-    // Check for saved theme preference or default to light mode
     const savedTheme = localStorage.getItem("theme")
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
 
@@ -41,7 +40,7 @@ export function ThemeToggle() {
         variant="outline"
         size="icon"
         onClick={toggleTheme}
-        className="border-cyan-400/60 dark:border-red-400/60 text-cyan-400 dark:text-red-400 hover:bg-cyan-400/10 dark:hover:bg-red-400/10 hover:text-cyan-300 dark:hover:text-red-300 bg-transparent backdrop-blur-sm shadow-lg shadow-cyan-400/10 dark:shadow-red-400/10"
+        className="border-emerald-500/50 dark:border-red-500/50 text-emerald-400 dark:text-red-400 hover:bg-emerald-500/10 dark:hover:bg-red-500/10 bg-black/30 backdrop-blur-sm"
       >
         <motion.div initial={false} animate={{ rotate: isDark ? 180 : 0 }} transition={{ duration: 0.3 }}>
           {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
