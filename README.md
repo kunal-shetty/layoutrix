@@ -1,30 +1,45 @@
-# Custom Website Generator
+# Layoutrix
 
-*Automatically synced with your [v0.dev](https://v0.dev) deployments*
+Upload a design and get website code back, with a live preview and a ZIP download.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/kunals-projects-52ede66b/v0-custom-website-generator)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.dev-black?style=for-the-badge)](https://v0.dev/chat/projects/0XHfyR8YPWI)
+**Live:** [v0-custom-website-generator-eight.vercel.app](https://v0-custom-website-generator-eight.vercel.app)
 
-## Overview
+## Features
 
-This repository will stay in sync with your deployed chats on [v0.dev](https://v0.dev).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.dev](https://v0.dev).
+- Generate a website or a single component from a design
+- Customise colours and sections
+- Code optimisation route
+- Export as a ZIP file
 
-## Deployment
+## Built with
 
-Your project is live at:
+Next.js 15, React 19, TypeScript, Tailwind CSS, AI SDK with Google Gemini and OpenAI
 
-**[https://vercel.com/kunals-projects-52ede66b/v0-custom-website-generator](https://vercel.com/kunals-projects-52ede66b/v0-custom-website-generator)**
+## Getting started
 
-## Build your app
+```bash
+git clone https://github.com/kunal-shetty/website-generator.git
+cd website-generator
+pnpm install
+pnpm dev
+```
 
-Continue building your app on:
+Open [http://localhost:3000](http://localhost:3000).
 
-**[https://v0.dev/chat/projects/0XHfyR8YPWI](https://v0.dev/chat/projects/0XHfyR8YPWI)**
+## Project structure
 
-## How It Works
+| Path | Contents |
+| --- | --- |
+| `app/upload` | Design upload |
+| `app/customize` | Component customisation |
+| `app/preview` | Generated site preview |
+| `app/api` | Generation and optimisation routes |
 
-1. Create and modify your project using [v0.dev](https://v0.dev)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+## API keys
+
+The AI SDK reads provider keys from the environment. Add these to `.env.local`:
+
+```env
+GOOGLE_GENERATIVE_AI_API_KEY=
+OPENAI_API_KEY=
+```
